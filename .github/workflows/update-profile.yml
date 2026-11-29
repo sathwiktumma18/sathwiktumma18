@@ -1,0 +1,44 @@
+name: Update GitHub Profile Graphics
+
+on:
+  schedule:
+    - cron: "17 6 * * *" # Refresh daily at 06:17 UTC
+  workflow_dispatch: {}
+  push:
+    branches: [main]
+    paths:
+      - "scripts/fetch_contributions.py"
+      - "scripts/generate_contrib_svg.py"
+      - ".github/workflows/update-profile.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  update-contributions:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout profile repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install lightweight HTTP client
+        run: pip install requests==2.32.3
+
+      - name: Fetch real GitHub contribution data
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python scripts/fetch_contributions.py --username sathwiktumma18 --output data/contributions.json
+
+      - name: Render animated contribution and stats SVGs
+        run: python scripts/generate_contrib_svg.py --input data/contributions.json --contrib-out assets/contrib-graph.svg --stats-out assets/github-stats.svg
+
+      - name: Commit updated profile graphics
+        uses: stefanzweifel/git-auto-commit-action@v5
+        with:
+          commit_message: "chore: refresh contribution graphics [skip ci]"
+          file_pattern: "data/contributions.json assets/contrib-graph.svg assets/github-stats.svg"

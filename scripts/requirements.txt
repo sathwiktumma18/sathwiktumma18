@@ -1,0 +1,6 @@
+# Core runtime (used by GitHub Actions daily workflow)
+requests==2.32.3
+
+# Local portrait generation only (run when updating ASCII portrait)
+pillow>=10.3.0
+numpy>=1.26.4

@@ -1,0 +1,14 @@
+# Python artifacts
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Keep original portrait photos strictly out of the public repository
+*.png
+*.jpg
+*.jpeg
+*.webp
+source_photo*
+raw_portrait*
